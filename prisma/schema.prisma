@@ -1,0 +1,36 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+model Customer {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  name      String
+  email     String   @unique
+  phone     String
+  credit    Float?   @default(0)
+  createdAt DateTime @default(now())
+  Order     Order[]
+}
+
+model Order {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  customerId String
+  amount     Float
+  createdAt  DateTime @default(now())
+
+  customer Customer  @relation(fields: [customerId], references: [id])
+  Product  Product[]
+}
+
+model Product {
+  id      String @id @default(auto()) @map("_id") @db.ObjectId
+  name    String
+  price   Float
+  orderId String
+  Order   Order  @relation(fields: [orderId], references: [id])
+}
